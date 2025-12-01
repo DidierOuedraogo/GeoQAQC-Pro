@@ -24,36 +24,78 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <!-- Librairie pour export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
     <style>
         :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --accent-color: #e74c3c;
-            --light-color: #ecf0f1;
-            --dark-color: #34495e;
-            --muted-color: #7f8c8d;
+            /* Palette sombre par défaut */
+            --primary-color:     #0f172a;
+            --secondary-color:   #2563eb;
+            --accent-color:      #22c55e;
+            --accent-warm:       #f97316;
+            --light-color:       #e5e7eb;
+            --dark-color:        #0b1120;
+            --muted-color:       #9ca3af;
+
+            --card-bg:           #020617;
+            --card-border:       #1f2937;
+
+            --input-bg:          #020617;
+            --input-border:      #1f2937;
+            --input-focus:       #38bdf8;
+
+            --status-ok:         #22c55e;
+            --status-warn:       #facc15;
+            --status-error:      #f97373;
+
+            --body-bg:           radial-gradient(circle at top left, #1e293b 0, #020617 40%, #000 100%);
         }
-        
+
+        body.light-theme {
+            --primary-color:   #0f172a;
+            --secondary-color: #2563eb;
+            --accent-color:    #0d9488;
+            --accent-warm:     #ea580c;
+            --light-color:     #111827;
+            --dark-color:      #f9fafb;
+            --muted-color:     #6b7280;
+
+            --card-bg:         #ffffff;
+            --card-border:     #e5e7eb;
+
+            --input-bg:        #ffffff;
+            --input-border:    #d1d5db;
+            --input-focus:     #2563eb;
+
+            --status-ok:       #16a34a;
+            --status-warn:     #ca8a04;
+            --status-error:    #dc2626;
+
+            --body-bg:         radial-gradient(circle at top left, #e5e7eb 0, #f9fafb 40%, #e5e7eb 100%);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        
+
         body {
-            background-color: var(--light-color);
-            color: var(--dark-color);
+            background: var(--body-bg);
+            color: var(--light-color);
             line-height: 1.6;
             padding: 20px;
             max-width: 1200px;
             margin: 0 auto;
+            transition: background 0.3s ease, color 0.3s ease;
         }
-        
+
         h1 {
             text-align: center;
             margin-bottom: 5px;
-            color: var(--primary-color);
+            color: var(--light-color);
         }
 
         .subtitle {
@@ -62,156 +104,266 @@
             color: var(--muted-color);
             margin-bottom: 20px;
         }
-        
+
         .tab-container {
             margin-bottom: 20px;
         }
-        
+
         .tab-buttons {
             display: flex;
             flex-wrap: wrap;
             gap: 5px;
             margin-bottom: 10px;
         }
-        
+
         .tab-button {
-            padding: 10px 15px;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #020617, #0b1120);
+            color: var(--light-color);
+            border: 1px solid #1f2937;
             cursor: pointer;
-            border-radius: 5px;
-            transition: background-color 0.3s;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            transition: background-color 0.25s, color 0.25s, transform 0.08s, box-shadow 0.2s;
         }
-        
+
+        body.light-theme .tab-button {
+            background: linear-gradient(135deg, #f9fafb, #e5e7eb);
+            color: #111827;
+            border-color: #d1d5db;
+        }
+
         .tab-button:hover {
-            background-color: var(--secondary-color);
+            background: linear-gradient(135deg, #111827, #020617);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.6);
         }
-        
+
+        body.light-theme .tab-button:hover {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            box-shadow: 0 4px 10px rgba(148, 163, 184, 0.5);
+        }
+
         .tab-button.active {
-            background-color: var(--secondary-color);
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: #f9fafb;
+            border-color: transparent;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.55);
         }
-        
+
         .tab-content {
             display: none;
             padding: 20px;
-            background-color: white;
-            border-radius: 5px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            background: radial-gradient(circle at top, #020617 0, #020617 60%, #020617 100%);
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.65);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
-        
+
+        body.light-theme .tab-content {
+            background: linear-gradient(180deg, #ffffff 0, #f3f4f6 100%);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        }
+
         .tab-content.active {
             display: block;
         }
-        
+
         .form-group {
             margin-bottom: 15px;
         }
-        
+
         label {
             display: block;
             margin-bottom: 5px;
             font-weight: 600;
+            color: var(--light-color);
         }
-        
+
         select, input, textarea {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 16px;
+            padding: 9px 10px;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background-color: var(--input-bg);
+            color: var(--light-color);
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
         }
-        
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.7);
+            background-color: #020617;
+        }
+
+        body.light-theme select:focus,
+        body.light-theme input:focus,
+        body.light-theme textarea:focus {
+            background-color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.5);
+        }
+
         textarea {
             min-height: 150px;
             resize: vertical;
         }
-        
+
+        ::placeholder {
+            color: #6b7280;
+        }
+
         button {
-            background-color: var(--secondary-color);
-            color: white;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: #f9fafb;
             border: none;
-            padding: 10px 15px;
+            padding: 9px 16px;
             cursor: pointer;
-            border-radius: 4px;
-            font-size: 16px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
             margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.5);
+            transition: transform 0.08s ease, box-shadow 0.18s ease, filter 0.15s ease;
         }
-        
+
         button:hover {
-            background-color: var(--primary-color);
+            filter: brightness(1.05);
+            transform: translateY(-1px);
         }
-        
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.7);
+        }
+
         .chart-container {
             position: relative;
             margin: 20px auto;
             width: 100%;
             height: 400px;
+            background: #020617;
+            border-radius: 8px;
+            border: 1px solid #1f2937;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.7);
+            padding: 10px;
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
-        
+
+        body.light-theme .chart-container {
+            background: #ffffff;
+            border-color: #e5e7eb;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        }
+
         .results {
             margin-top: 20px;
             padding: 15px;
-            background-color: var(--light-color);
-            border-radius: 5px;
+            background: #020617;
+            border-radius: 8px;
+            border: 1px solid #1f2937;
+            color: var(--light-color);
+            transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
-        
-        .crm-settings {
+
+        body.light-theme .results {
+            background: #ffffff;
+            border-color: #e5e7eb;
+            color: #111827;
+        }
+
+        .crm-settings, .blank-settings {
             display: none;
             margin-top: 15px;
             padding: 15px;
-            background-color: #f8f9fa;
-            border-radius: 5px;
-            border: 1px solid #ddd;
+            border-radius: 8px;
+            border: 1px solid #1f2937;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
-        
-        .column-selector {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 10px;
-            margin-top: 15px;
+
+        .crm-settings {
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), #020617);
         }
-        
-        .column-option {
-            display: flex;
-            align-items: center;
-            gap: 5px;
+
+        .blank-settings {
+            background: radial-gradient(circle at top left, rgba(250, 204, 21, 0.16), #020617);
         }
-        
+
+        body.light-theme .crm-settings {
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), #ffffff);
+            border-color: #e5e7eb;
+        }
+
+        body.light-theme .blank-settings {
+            background: radial-gradient(circle at top left, rgba(250, 204, 21, 0.12), #ffffff);
+            border-color: #e5e7eb;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
+            font-size: 0.85rem;
         }
-        
+
         table, th, td {
-            border: 1px solid #ddd;
+            border: 1px solid #1f2937;
         }
-        
+
+        body.light-theme table,
+        body.light-theme th,
+        body.light-theme td {
+            border-color: #e5e7eb;
+        }
+
         th, td {
-            padding: 10px;
+            padding: 8px 10px;
             text-align: left;
         }
-        
+
         th {
-            background-color: var(--primary-color);
-            color: white;
+            background: #020617;
+            color: var(--light-color);
         }
-        
+
+        body.light-theme th {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
         tr:nth-child(even) {
-            background-color: #f2f2f2;
+            background-color: rgba(15, 23, 42, 0.95);
+        }
+
+        tr:nth-child(odd) {
+            background-color: rgba(15, 23, 42, 0.9);
+        }
+
+        body.light-theme tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        body.light-theme tr:nth-child(odd) {
+            background-color: #ffffff;
         }
 
         .logo {
             text-align: center;
-            font-size: 2em;
+            font-size: 2.1em;
             font-weight: bold;
-            color: var(--primary-color);
+            color: var(--light-color);
             margin-bottom: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
         }
 
         .logo span {
-            color: var(--secondary-color);
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            color: transparent;
         }
 
         .tolerance-options {
@@ -225,6 +377,11 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            color: var(--light-color);
+        }
+
+        body.light-theme .radio-group {
+            color: #111827;
         }
 
         .radio-group input[type="radio"] {
@@ -236,963 +393,1812 @@
         }
 
         .status-ok {
-            color: green;
+            color: var(--status-ok);
             font-weight: 600;
         }
 
         .status-error {
-            color: #e74c3c;
+            color: var(--status-error);
             font-weight: 600;
         }
 
         .status-warning {
-            color: #f39c12;
+            color: var(--status-warn);
             font-weight: 600;
         }
 
         footer {
             margin-top: 30px;
             padding-top: 10px;
-            border-top: 1px solid #ddd;
+            border-top: 1px solid #1f2937;
             text-align: center;
             font-size: 0.9rem;
             color: var(--muted-color);
+            transition: border-color 0.3s ease, color 0.3s ease;
         }
-        
+
+        body.light-theme footer {
+            border-color: #e5e7eb;
+            color: #6b7280;
+        }
+
         @media (max-width: 768px) {
             .tab-buttons {
                 flex-direction: column;
             }
-            
+
             .chart-container {
                 height: 300px;
-            }
-            
-            .column-selector {
-                grid-template-columns: 1fr;
             }
 
             body {
                 padding: 10px;
             }
         }
+
+        /* ===== Écran de connexion (NOUVEAU DESIGN) ===== */
+
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeInLogin 0.5s ease;
+        }
+
+        body.light-theme #login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        @keyframes fadeInLogin {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes slideUpLogin {
+            from { transform: translateY(50px); opacity: 0; }
+            to   { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-box {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2.2rem 2.4rem;
+            max-width: 430px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            color: #111827;
+            border: none;
+            animation: slideUpLogin 0.6s ease;
+        }
+
+        .login-header-geo {
+            margin-bottom: 1.8rem;
+            text-align: center;
+        }
+
+        .login-header-geo .app-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.35);
+        }
+
+        .login-header-geo .app-icon svg {
+            width: 56px;
+            height: 56px;
+        }
+
+        .login-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: #4b5bd5;
+        }
+
+        .login-subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .login-box .form-group label {
+            color: #374151;
+            margin-bottom: 0.35rem;
+            font-weight: 500;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            background-color: #ffffff;
+            color: #111827;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.18);
+        }
+
+        .login-box input::placeholder {
+            color: #9ca3af;
+        }
+
+        .login-box button {
+            width: 100%;
+            margin-top: 0.7rem;
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.35);
+            text-transform: none;
+            letter-spacing: 0.02em;
+        }
+
+        .login-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(102, 126, 234, 0.45);
+        }
+
+        .login-box button:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 18px rgba(55, 65, 81, 0.4);
+        }
+
+        .login-error {
+            display: none;
+            margin-bottom: 0.6rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-size: 0.82rem;
+            border: 1px solid #fecaca;
+        }
+
+        .login-error.visible {
+            display: block;
+            animation: shakeError 0.5s;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25%      { transform: translateX(-8px); }
+            75%      { transform: translateX(8px); }
+        }
+
+        /* Bandeau utilisateur (après connexion) */
+        .header-user {
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--muted-color);
+            margin-bottom: 5px;
+        }
+
+        .header-user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background-color: rgba(148, 163, 184, 0.15);
+        }
+
+        body.light-theme .header-user-badge {
+            background-color: rgba(148, 163, 184, 0.2);
+        }
+
+        .header-user-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #4ade80, #16a34a);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+        }
+
+        .header-logout-btn {
+            margin-left: 8px;
+            border: none;
+            background: linear-gradient(135deg, #fb7185, #f97316);
+            color: #fef2f2;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 6px 16px rgba(248, 113, 113, 0.5);
+        }
+
+        .header-logout-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        /* Sélecteur de langue + bouton thème */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .lang-switcher {
+            text-align: left;
+        }
+
+        .lang-btn {
+            border-radius: 999px;
+            border: 1px solid #1f2937;
+            background: #020617;
+            color: var(--light-color);
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: background 0.18s, color 0.18s, box-shadow 0.18s, border-color 0.18s;
+        }
+
+        body.light-theme .lang-btn {
+            background: #f9fafb;
+            color: #111827;
+            border-color: #d1d5db;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: #f9fafb;
+            border-color: transparent;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.5);
+        }
+
+        .theme-toggle-btn {
+            border-radius: 999px;
+            border: 1px solid #1f2937;
+            background: #020617;
+            color: var(--light-color);
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: none;
+            text-transform: none;
+            letter-spacing: 0;
+            margin-top: 0;
+        }
+
+        body.light-theme .theme-toggle-btn {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: #111827;
+        }
+
+        .theme-toggle-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        @media (max-width: 600px) {
+            .login-box {
+                padding: 1.8rem 1.6rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="logo">Geo<span>QAQC</span></div>
-    <h1>Pour la Fiabilité des Données Analytiques de l'Exploration Minière</h1>
-    <p class="subtitle">Auteur&nbsp;: Didier Ouedraogo, P.Geo.</p>
-    
-    <div class="tab-container">
-        <div class="tab-buttons">
-            <button class="tab-button active" data-tab="type">Type de Contrôle</button>
-            <button class="tab-button" data-tab="paste">Coller les Données</button>
-            <button class="tab-button" data-tab="import">Importer les Données</button>
-            <button class="tab-button" data-tab="analyze">Analyse</button>
-        </div>
-        
-        <div id="type-tab" class="tab-content active">
-            <h2>Choisir le Type de Carte de Contrôle</h2>
-            <div class="form-group">
-                <label for="control-type">Type de contrôle:</label>
-                <select id="control-type">
-                    <option value="crm">Standards CRM</option>
-                    <option value="blank">Blancs</option>
-                    <option value="duplicate">Duplicatas (nuage de points et régression)</option>
-                </select>
+
+    <!-- ÉCRAN DE CONNEXION -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-header-geo">
+                <div class="app-icon">
+                    <!-- Icône GeoQAQC stylisée -->
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="10" y="10" width="80" height="80" rx="20" ry="20" fill="rgba(15,23,42,0.15)"/>
+                        <polyline points="20,60 35,40 50,48 68,28 80,38"
+                                  fill="none"
+                                  stroke="white"
+                                  stroke-width="4"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        <circle cx="35" cy="40" r="3" fill="#fbbf24"/>
+                        <circle cx="50" cy="48" r="3" fill="#f97316"/>
+                        <circle cx="68" cy="28" r="3" fill="#22c55e"/>
+                        <text x="50" y="78" text-anchor="middle"
+                              font-family="Segoe UI, Arial"
+                              font-size="16"
+                              font-weight="bold"
+                              fill="white">GQ</text>
+                    </svg>
+                </div>
+                <div class="login-title" data-i18n="loginTitle">GeoQAQC</div>
+                <p class="login-subtitle" data-i18n="loginSubtitle">
+                    Connexion requise pour accéder à l'application.
+                </p>
             </div>
-            
-            <div id="crm-settings" class="crm-settings">
+
+            <div id="login-error" class="login-error"></div>
+
+            <form id="login-form" class="login-form" autocomplete="off">
                 <div class="form-group">
-                    <label for="reference-value">Valeur de référence:</label>
-                    <input type="number" id="reference-value" step="0.0001">
+                    <label for="login-username" data-i18n="loginUsernameLabel">Nom d'utilisateur</label>
+                    <!-- Placeholder SANS noms visibles -->
+                    <input id="login-username" type="text" autocomplete="username" placeholder="">
                 </div>
                 <div class="form-group">
-                    <label for="reference-stddev">Écart-type de référence:</label>
-                    <input type="number" id="reference-stddev" step="0.0001">
+                    <label for="login-password" data-i18n="loginPasswordLabel">Mot de passe</label>
+                    <input id="login-password" type="password" autocomplete="current-password" placeholder="">
                 </div>
-                <div class="form-group">
-                    <label>Type de tolérance:</label>
-                    <div class="tolerance-options">
-                        <div class="radio-group">
-                            <input type="radio" id="tolerance-percent" name="tolerance-type" value="percent" checked>
-                            <label for="tolerance-percent">Pourcentage (%)</label>
-                        </div>
-                        <div class="conditional-input" id="percent-input">
-                            <input type="number" id="tolerance-percent-value" value="10" min="0" max="100">
-                        </div>
-                        
-                        <div class="radio-group">
-                            <input type="radio" id="tolerance-stddev" name="tolerance-type" value="stddev">
-                            <label for="tolerance-stddev">Multiple de l'écart-type</label>
-                        </div>
-                        <div class="conditional-input" id="stddev-input" style="display:none;">
-                            <input type="number" id="tolerance-stddev-value" value="2" min="0" step="0.1">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <button id="next-to-data" class="next-button">Suivant</button>
-        </div>
-        
-        <div id="paste-tab" class="tab-content">
-            <h2>Coller les Données</h2>
-            <div class="form-group">
-                <label for="pasted-data">Collez vos données (format CSV ou tableau séparé par des tabulations):</label>
-                <textarea id="pasted-data" placeholder="ID,Élément1,Élément2,Élément3..."></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label for="data-separator">Séparateur:</label>
-                <select id="data-separator">
-                    <option value=",">Virgule (,)</option>
-                    <option value=";">Point-virgule (;)</option>
-                    <option value="\t">Tabulation</option>
-                </select>
-            </div>
-            
-            <button id="process-pasted-data">Traiter les Données</button>
-        </div>
-        
-        <div id="import-tab" class="tab-content">
-            <h2>Importer les Données</h2>
-            <div class="form-group">
-                <label for="file-input">Choisir un fichier CSV:</label>
-                <input type="file" id="file-input" accept=".csv, .txt">
-            </div>
-            
-            <div class="form-group">
-                <label for="file-separator">Séparateur:</label>
-                <select id="file-separator">
-                    <option value=",">Virgule (,)</option>
-                    <option value=";">Point-virgule (;)</option>
-                    <option value="\t">Tabulation</option>
-                </select>
-            </div>
-            
-            <button id="process-imported-data">Traiter les Données</button>
-        </div>
-        
-        <div id="analyze-tab" class="tab-content">
-            <h2>Analyse des Données</h2>
-            
-            <div id="column-selection" class="form-group" style="display:none;">
-                <h3>Sélection des Colonnes</h3>
-                <div id="column-selection-crm" style="display:none;">
-                    <div class="form-group">
-                        <label for="crm-id-column">Colonne ID/échantillon:</label>
-                        <select id="crm-id-column"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="crm-value-column">Colonne des valeurs mesurées:</label>
-                        <select id="crm-value-column"></select>
-                    </div>
-                </div>
-                
-                <div id="column-selection-duplicate" style="display:none;">
-                    <div class="form-group">
-                        <label for="duplicate-original-column">Colonne des valeurs originales:</label>
-                        <select id="duplicate-original-column"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="duplicate-replicate-column">Colonne des valeurs dupliquées:</label>
-                        <select id="duplicate-replicate-column"></select>
-                    </div>
-                </div>
-                
-                <div id="column-selection-blank" style="display:none;">
-                    <div class="form-group">
-                        <label for="blank-id-column">Colonne ID/échantillon:</label>
-                        <select id="blank-id-column"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="blank-value-column">Colonne des valeurs mesurées:</label>
-                        <select id="blank-value-column"></select>
-                    </div>
-                </div>
-            </div>
-            
-            <button id="generate-chart">Générer la Carte de Contrôle</button>
-            
-            <div class="chart-container">
-                <canvas id="chart"></canvas>
-            </div>
-            
-            <div id="results" class="results" style="display:none;">
-                <h3>Résultats</h3>
-                <div id="stats-summary"></div>
-                <div id="data-table-container"></div>
-            </div>
+                <button type="submit" data-i18n="loginButton">Se connecter</button>
+            </form>
         </div>
     </div>
 
-    <footer>
-        Développé par Didier Ouedraogo, P.Geo. &mdash; 2025
-    </footer>
-    
+    <!-- CONTENU APPLI -->
+    <div id="app-root" style="display:none;">
+
+        <!-- Barre du haut : langue + thème -->
+        <div class="top-bar">
+            <div class="lang-switcher">
+                <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+                <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+            <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" data-i18n="themeToggleDark">
+                Thème clair
+            </button>
+        </div>
+
+        <div class="header-user" id="header-user">
+            Aucun utilisateur connecté.
+        </div>
+
+        <div class="logo">Geo<span>QAQC</span></div>
+        <h1 data-i18n="mainTitle">Pour la Fiabilité des Données Analytiques de l'Exploration Minière</h1>
+        <p class="subtitle" data-i18n="subtitle">Auteur&nbsp;: Didier Ouedraogo, P.Geo.</p>
+
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="type" data-i18n="tabType">Type de Contrôle</button>
+                <button class="tab-button" data-tab="paste" data-i18n="tabPaste">Coller les Données</button>
+                <button class="tab-button" data-tab="import" data-i18n="tabImport">Importer les Données</button>
+                <button class="tab-button" data-tab="analyze" data-i18n="tabAnalyze">Analyse</button>
+            </div>
+
+            <div id="type-tab" class="tab-content active">
+                <h2 data-i18n="typeTitle">Choisir le Type de Carte de Contrôle</h2>
+                <div class="form-group">
+                    <label for="control-type" data-i18n="controlTypeLabel">Type de contrôle:</label>
+                    <select id="control-type">
+                        <option value="crm" data-i18n="controlTypeCrm">Standards CRM</option>
+                        <option value="blank" data-i18n="controlTypeBlank">Blancs</option>
+                        <option value="duplicate" data-i18n="controlTypeDuplicate">Duplicatas (nuage de points et régression)</option>
+                    </select>
+                </div>
+
+                <!-- Réglages CRM -->
+                <div id="crm-settings" class="crm-settings">
+                    <div class="form-group">
+                        <label for="reference-value" data-i18n="crmRefValueLabel">Valeur de référence:</label>
+                        <input type="number" id="reference-value" step="0.0001">
+                    </div>
+                    <div class="form-group">
+                        <label for="reference-stddev" data-i18n="crmRefStdDevLabel">Écart-type de référence:</label>
+                        <input type="number" id="reference-stddev" step="0.0001">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="crmToleranceTypeLabel">Type de tolérance:</label>
+                        <div class="tolerance-options">
+                            <div class="radio-group">
+                                <input type="radio" id="tolerance-percent" name="tolerance-type" value="percent" checked>
+                                <label for="tolerance-percent" data-i18n="crmTolerancePercent">Pourcentage (%)</label>
+                            </div>
+                            <div class="conditional-input" id="percent-input">
+                                <input type="number" id="tolerance-percent-value" value="10" min="0" max="100">
+                            </div>
+
+                            <div class="radio-group">
+                                <input type="radio" id="tolerance-stddev" name="tolerance-type" value="stddev">
+                                <label for="tolerance-stddev" data-i18n="crmToleranceStdDev">Multiple de l'écart-type</label>
+                            </div>
+                            <div class="conditional-input" id="stddev-input" style="display:none;">
+                                <input type="number" id="tolerance-stddev-value" value="2" min="0" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Réglages Blancs -->
+                <div id="blank-settings" class="blank-settings">
+                    <div class="form-group">
+                        <label for="blank-lod-global" data-i18n="blankLodLabel">Limite de détection de l'analyse (LOD):</label>
+                        <input type="number" id="blank-lod-global" step="0.0001" placeholder="Ex. 0.005">
+                    </div>
+                    <div class="form-group">
+                        <label for="blank-lod-multiple-global" data-i18n="blankLodMultipleLabel">Multiple de la LOD pour la zone rouge (contamination possible):</label>
+                        <input type="number" id="blank-lod-multiple-global" step="0.1" min="1" value="3" placeholder="Ex. 3">
+                    </div>
+                    <p id="blank-rules-text" style="font-size:0.9rem; color:#d1d5db; margin-top:5px;" data-i18n="blankRules">
+                        Règles :<br>
+                        – ≤ LOD : zone verte (OK)<br>
+                        – LOD &lt; valeur ≤ LOD × multiple : zone orange (élevé)<br>
+                        – &gt; LOD × multiple : zone rouge (contamination possible)
+                    </p>
+                </div>
+
+                <button id="next-to-data" class="next-button" data-i18n="nextButton">Suivant</button>
+            </div>
+
+            <div id="paste-tab" class="tab-content">
+                <h2 data-i18n="pasteTitle">Coller les Données</h2>
+                <div class="form-group">
+                    <label for="pasted-data" data-i18n="pasteLabel">Collez vos données (format CSV ou tableau séparé par des tabulations):</label>
+                    <textarea id="pasted-data" placeholder="ID,Élément1,Élément2,Élément3..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="data-separator" data-i18n="separatorLabel">Séparateur:</label>
+                    <select id="data-separator">
+                        <option value="," data-i18n="separatorComma">Virgule (,)</option>
+                        <option value=";" data-i18n="separatorSemicolon">Point-virgule (;)</option>
+                        <option value="\t" data-i18n="separatorTab">Tabulation</option>
+                    </select>
+                </div>
+
+                <button id="process-pasted-data" data-i18n="processDataButton">Traiter les Données</button>
+            </div>
+
+            <div id="import-tab" class="tab-content">
+                <h2 data-i18n="importTitle">Importer les Données</h2>
+                <div class="form-group">
+                    <label for="file-input" data-i18n="importFileLabel">Choisir un fichier CSV:</label>
+                    <input type="file" id="file-input" accept=".csv, .txt">
+                </div>
+
+                <div class="form-group">
+                    <label for="file-separator" data-i18n="separatorLabel">Séparateur:</label>
+                    <select id="file-separator">
+                        <option value="," data-i18n="separatorComma">Virgule (,)</option>
+                        <option value=";" data-i18n="separatorSemicolon">Point-virgule (;)</option>
+                        <option value="\t" data-i18n="separatorTab">Tabulation</option>
+                    </select>
+                </div>
+
+                <button id="process-imported-data" data-i18n="processDataButton">Traiter les Données</button>
+            </div>
+
+            <div id="analyze-tab" class="tab-content">
+                <h2 data-i18n="analyzeTitle">Analyse des Données</h2>
+
+                <div id="column-selection" class="form-group" style="display:none;">
+                    <h3 data-i18n="columnSelectionTitle">Sélection des Colonnes</h3>
+                    <div id="column-selection-crm" style="display:none;">
+                        <div class="form-group">
+                            <label for="crm-id-column" data-i18n="crmIdColumn">Colonne ID/échantillon:</label>
+                            <select id="crm-id-column"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="crm-value-column" data-i18n="crmValueColumn">Colonne des valeurs mesurées:</label>
+                            <select id="crm-value-column"></select>
+                        </div>
+                    </div>
+
+                    <div id="column-selection-duplicate" style="display:none;">
+                        <div class="form-group">
+                            <label for="duplicate-original-column" data-i18n="dupOriginalColumn">Colonne des valeurs originales:</label>
+                            <select id="duplicate-original-column"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="duplicate-replicate-column" data-i18n="dupReplicateColumn">Colonne des valeurs dupliquées:</label>
+                            <select id="duplicate-replicate-column"></select>
+                        </div>
+                    </div>
+
+                    <div id="column-selection-blank" style="display:none;">
+                        <div class="form-group">
+                            <label for="blank-id-column" data-i18n="blankIdColumn">Colonne ID/échantillon:</label>
+                            <select id="blank-id-column"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="blank-value-column" data-i18n="blankValueColumn">Colonne des valeurs mesurées:</label>
+                            <select id="blank-value-column"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="generate-chart" data-i18n="generateChartButton">Générer la Carte de Contrôle</button>
+
+                <div class="chart-container">
+                    <canvas id="chart"></canvas>
+                </div>
+
+                <div id="results" class="results" style="display:none;">
+                    <h3 data-i18n="resultsTitle">Résultats</h3>
+                    <div id="stats-summary"></div>
+                    <div id="data-table-container"></div>
+                </div>
+
+                <!-- Rapport QA/QC + Export PDF -->
+                <div id="report-container" style="margin-top:20px; display:none;">
+                    <h3 data-i18n="reportTitle">Rapport QA/QC</h3>
+                    <div id="report-content" style="background:#ffffff; padding:15px; border-radius:5px; border:1px solid #ddd;">
+                    </div>
+                    <button id="export-pdf-btn" style="margin-top:10px;" data-i18n="exportPdfButton">Exporter le rapport en PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <footer data-i18n="footer">
+            Développé par Didier Ouedraogo, P.Geo. &mdash; 2025
+        </footer>
+    </div>
+
     <script>
-        // Gestion des onglets
+        // =========================
+        //       TRADUCTIONS
+        // =========================
+
+        const translations = {
+            fr: {
+                // Login
+                loginTitle: "GeoQAQC",
+                loginSubtitle: "Connexion requise pour accéder à l'application.",
+                loginUsernameLabel: "Nom d'utilisateur",
+                loginPasswordLabel: "Mot de passe",
+                loginButton: "Se connecter",
+                loginErrorEmpty: "Veuillez renseigner un nom d'utilisateur et un mot de passe.",
+                loginErrorInvalid: "Identifiants incorrects.",
+                headerNoUser: "Aucun utilisateur connecté.",
+                logoutButton: "Déconnexion",
+
+                // Général
+                mainTitle: "Pour la Fiabilité des Données Analytiques de l'Exploration Minière",
+                subtitle: "Auteur : Didier Ouedraogo, P.Geo.",
+                footer: "Développé par Didier Ouedraogo, P.Geo. — 2025",
+
+                // Tabs
+                tabType: "Type de Contrôle",
+                tabPaste: "Coller les Données",
+                tabImport: "Importer les Données",
+                tabAnalyze: "Analyse",
+
+                // Type de contrôle
+                typeTitle: "Choisir le Type de Carte de Contrôle",
+                controlTypeLabel: "Type de contrôle:",
+                controlTypeCrm: "Standards CRM",
+                controlTypeBlank: "Blancs",
+                controlTypeDuplicate: "Duplicatas (nuage de points et régression)",
+
+                // CRM settings
+                crmRefValueLabel: "Valeur de référence:",
+                crmRefStdDevLabel: "Écart-type de référence:",
+                crmToleranceTypeLabel: "Type de tolérance:",
+                crmTolerancePercent: "Pourcentage (%)",
+                crmToleranceStdDev: "Multiple de l'écart-type",
+
+                // Blancs settings
+                blankLodLabel: "Limite de détection de l'analyse (LOD):",
+                blankLodMultipleLabel: "Multiple de la LOD pour la zone rouge (contamination possible):",
+                blankRules: "Règles :<br>– ≤ LOD : zone verte (OK)<br>– LOD &lt; valeur ≤ LOD × multiple : zone orange (élevé)<br>– &gt; LOD × multiple : zone rouge (contamination possible)",
+
+                // Navigation
+                nextButton: "Suivant",
+
+                // Coller les données
+                pasteTitle: "Coller les Données",
+                pasteLabel: "Collez vos données (format CSV ou tableau séparé par des tabulations):",
+                separatorLabel: "Séparateur:",
+                separatorComma: "Virgule (,)",
+                separatorSemicolon: "Point-virgule (;)",
+                separatorTab: "Tabulation",
+                processDataButton: "Traiter les Données",
+
+                // Importer
+                importTitle: "Importer les Données",
+                importFileLabel: "Choisir un fichier CSV:",
+
+                // Analyse
+                analyzeTitle: "Analyse des Données",
+                columnSelectionTitle: "Sélection des Colonnes",
+                crmIdColumn: "Colonne ID/échantillon:",
+                crmValueColumn: "Colonne des valeurs mesurées:",
+                dupOriginalColumn: "Colonne des valeurs originales:",
+                dupReplicateColumn: "Colonne des valeurs dupliquées:",
+                blankIdColumn: "Colonne ID/échantillon:",
+                blankValueColumn: "Colonne des valeurs mesurées:",
+                generateChartButton: "Générer la Carte de Contrôle",
+                resultsTitle: "Résultats",
+                reportTitle: "Rapport QA/QC",
+                exportPdfButton: "Exporter le rapport en PDF",
+
+                // Messages / alerts
+                alertPasteNoData: "Veuillez coller des données avant de continuer.",
+                alertPasteError: "Erreur lors de l'analyse des données: ",
+                alertFileNoData: "Veuillez sélectionner un fichier avant de continuer.",
+                alertFileError: "Erreur lors de l'analyse du fichier: ",
+                alertNoParsedData: "Aucune donnée disponible. Veuillez d'abord importer ou coller des données.",
+                alertCrmNoRef: "Veuillez entrer une valeur de référence valide.",
+                alertCrmNoStdDev: "Veuillez entrer une valeur d'écart-type de référence valide.",
+                alertNoValidData: "Aucune donnée valide trouvée pour l'analyse.",
+                alertBlankNoLOD: "Veuillez entrer une limite de détection (LOD) valide et > 0 dans l'onglet 'Type de contrôle' pour les blancs.",
+                alertBlankNoMultiple: "Veuillez entrer un multiple de la LOD valide (≥ 1) dans l'onglet 'Type de contrôle' pour la zone rouge.",
+                alertNoReport: "Aucun rapport à exporter. Veuillez générer une analyse d'abord.",
+
+                // CRM stats labels
+                statsTitle: "Statistiques:",
+                statsRefValue: "Valeur de référence:",
+                statsRefStdDev: "Écart-type de référence:",
+                statsTolerance: "Tolérance:",
+                statsTolPercent: "Tolérance: {value}%",
+                statsTolStdDev: "Tolérance: {value} × écart-type",
+                statsUpperLimit: "Limite supérieure:",
+                statsLowerLimit: "Limite inférieure:",
+                statsMean: "Moyenne:",
+                statsStdDev: "Écart-type:",
+                statsMin: "Min:",
+                statsMax: "Max:",
+                statsLod: "Limite de détection saisie (LOD):",
+                statsLodRed: "Seuil zone rouge (LOD × {multiple}):",
+
+                // CRM table
+                tableId: "ID",
+                tableValue: "Valeur",
+                tableDeviation: "Écart (%)",
+                tableZScore: "Z-score",
+                tableStatus: "Statut",
+                statusOk: "OK",
+                statusOutOfLimits: "Hors limites",
+
+                // Blancs status
+                statusBlankOk: "OK (≤ LOD)",
+                statusBlankHigh: "Élevé (entre LOD et LOD × {multiple})",
+                statusBlankContamination: "Contamination possible (> LOD × {multiple})",
+
+                // Duplicatas stats
+                statsRegressionEq: "Équation de régression: y = {slope}x + {intercept}",
+                statsR2: "Coefficient de corrélation (R²):",
+                statsMeanAbsDiff: "Différence absolue moyenne:",
+                statsMeanRelDiff: "Différence relative moyenne:",
+
+                // Duplicatas table
+                tableDiffAbs: "Diff. Abs.",
+                tableDiffRel: "Diff. Rel. (%)",
+
+                // Tooltip CRM
+                tooltipCrmId: "ID",
+                tooltipCrmValue: "Valeur:",
+                tooltipCrmDeviation: "Écart:",
+                tooltipCrmZScore: "Z-score:",
+
+                // Tooltip Blancs
+                tooltipBlankId: "ID",
+                tooltipBlankValue: "Valeur:",
+
+                // Tooltip Duplicatas
+                tooltipDupOriginal: "Original:",
+                tooltipDupReplicate: "Duplicata:",
+                tooltipDupDiffAbs: "Diff. abs.:",
+                tooltipDupDiffRel: "Diff. rel.:",
+
+                // Rapport
+                reportMainTitle: "Rapport QA/QC - GeoQAQC",
+                reportDateLabel: "Date du rapport :",
+                reportUserLabel: "Utilisateur :",
+                reportControlTypeLabel: "Type de contrôle :",
+                reportParamsTitle: "Paramètres d'analyse",
+                reportStatsTitle: "Résumé statistique",
+                reportChartTitle: "Graphique de contrôle",
+                reportDataTitle: "Données détaillées",
+                reportControlCrm: "Standards CRM",
+                reportControlBlanks: "Blancs",
+                reportControlDuplicates: "Duplicatas",
+
+                // Paramètres dans rapport
+                reportCrmIdCol: "Colonne ID :",
+                reportCrmValueCol: "Colonne valeur :",
+                reportCrmRefVal: "Valeur de référence :",
+                reportCrmRefStd: "Écart-type de référence :",
+                reportCrmTol: "Tolérance :",
+                reportCrmUpper: "Limite supérieure :",
+                reportCrmLower: "Limite inférieure :",
+                reportCrmNPoints: "Nombre de points :",
+                reportBlankIdCol: "Colonne ID :",
+                reportBlankValueCol: "Colonne valeur :",
+                reportBlankN: "Nombre de blancs :",
+                reportBlankLod: "Limite de détection saisie (LOD) :",
+                reportBlankMultiple: "Multiple de LOD pour la zone rouge :",
+                reportDupOrigCol: "Colonne original :",
+                reportDupRepCol: "Colonne duplicata :",
+                reportDupN: "Nombre de paires :",
+                reportDupEq: "Équation de régression :",
+                reportDupR2: "R² :",
+
+                // Graph titles
+                chartTitleCrm: "GeoQAQC - Carte de Contrôle CRM - {valueColumn}",
+                chartTitleBlanks: "GeoQAQC - Carte de Contrôle Blancs - {valueColumn}",
+                chartTitleDuplicates: "GeoQAQC - Analyse des Duplicatas - {original} vs {replicate}",
+
+                // Legend labels for datasets
+                dsMeasuredValue: "Valeur mesurée",
+                dsRefValue: "Valeur référence",
+                dsUpperLimit: "Limite supérieure",
+                dsLowerLimit: "Limite inférieure",
+                dsMean: "Moyenne",
+                dsLOD: "Limite de détection (LOD)",
+                dsRedZone: "Zone rouge (LOD × {multiple})",
+                dsDuplicates: "Duplicatas",
+                dsRegression: "Régression linéaire",
+                dsEqualityLine: "Ligne d'égalité (y=x)",
+
+                // Thème
+                themeToggleDark: "Thème clair",
+                themeToggleLight: "Thème sombre"
+            },
+            en: {
+                // Login
+                loginTitle: "GeoQAQC",
+                loginSubtitle: "Login required to access the application.",
+                loginUsernameLabel: "Username",
+                loginPasswordLabel: "Password",
+                loginButton: "Log in",
+                loginErrorEmpty: "Please enter a username and a password.",
+                loginErrorInvalid: "Invalid credentials.",
+                headerNoUser: "No user logged in.",
+                logoutButton: "Log out",
+
+                // General
+                mainTitle: "For Reliable Analytical Data in Mineral Exploration",
+                subtitle: "Author: Didier Ouedraogo, P.Geo.",
+                footer: "Developed by Didier Ouedraogo, P.Geo. — 2025",
+
+                // Tabs
+                tabType: "Control Type",
+                tabPaste: "Paste Data",
+                tabImport: "Import Data",
+                tabAnalyze: "Analysis",
+
+                // Control type
+                typeTitle: "Choose the Control Chart Type",
+                controlTypeLabel: "Control type:",
+                controlTypeCrm: "CRM Standards",
+                controlTypeBlank: "Blanks",
+                controlTypeDuplicate: "Duplicates (scatter plot and regression)",
+
+                // CRM settings
+                crmRefValueLabel: "Reference value:",
+                crmRefStdDevLabel: "Reference standard deviation:",
+                crmToleranceTypeLabel: "Tolerance type:",
+                crmTolerancePercent: "Percentage (%)",
+                crmToleranceStdDev: "Multiple of standard deviation",
+
+                // Blanks settings
+                blankLodLabel: "Detection limit of the analysis (LOD):",
+                blankLodMultipleLabel: "LOD multiple for the red zone (possible contamination):",
+                blankRules: "Rules:<br>– ≤ LOD: green zone (OK)<br>– LOD &lt; value ≤ LOD × multiple: orange zone (elevated)<br>– &gt; LOD × multiple: red zone (possible contamination)",
+
+                // Navigation
+                nextButton: "Next",
+
+                // Paste data
+                pasteTitle: "Paste Data",
+                pasteLabel: "Paste your data (CSV format or table separated by tabs):",
+                separatorLabel: "Separator:",
+                separatorComma: "Comma (,)",
+                separatorSemicolon: "Semicolon (;)",
+                separatorTab: "Tab",
+                processDataButton: "Process Data",
+
+                // Import
+                importTitle: "Import Data",
+                importFileLabel: "Choose a CSV file:",
+
+                // Analysis
+                analyzeTitle: "Data Analysis",
+                columnSelectionTitle: "Column Selection",
+                crmIdColumn: "ID/sample column:",
+                crmValueColumn: "Measured values column:",
+                dupOriginalColumn: "Original values column:",
+                dupReplicateColumn: "Duplicate values column:",
+                blankIdColumn: "ID/sample column:",
+                blankValueColumn: "Measured values column:",
+                generateChartButton: "Generate Control Chart",
+                resultsTitle: "Results",
+                reportTitle: "QA/QC Report",
+                exportPdfButton: "Export report to PDF",
+
+                // Messages / alerts
+                alertPasteNoData: "Please paste data before continuing.",
+                alertPasteError: "Error while parsing data: ",
+                alertFileNoData: "Please select a file before continuing.",
+                alertFileError: "Error while parsing file: ",
+                alertNoParsedData: "No data available. Please first import or paste data.",
+                alertCrmNoRef: "Please enter a valid reference value.",
+                alertCrmNoStdDev: "Please enter a valid reference standard deviation.",
+                alertNoValidData: "No valid data found for analysis.",
+                alertBlankNoLOD: "Please enter a valid detection limit (LOD) > 0 in the 'Control type' tab for blanks.",
+                alertBlankNoMultiple: "Please enter a valid LOD multiple (≥ 1) in the 'Control type' tab for the red zone.",
+                alertNoReport: "No report to export. Please generate an analysis first.",
+
+                // CRM stats labels
+                statsTitle: "Statistics:",
+                statsRefValue: "Reference value:",
+                statsRefStdDev: "Reference standard deviation:",
+                statsTolerance: "Tolerance:",
+                statsTolPercent: "Tolerance: {value}%",
+                statsTolStdDev: "Tolerance: {value} × standard deviation",
+                statsUpperLimit: "Upper limit:",
+                statsLowerLimit: "Lower limit:",
+                statsMean: "Mean:",
+                statsStdDev: "Standard deviation:",
+                statsMin: "Min:",
+                statsMax: "Max:",
+                statsLod: "Entered detection limit (LOD):",
+                statsLodRed: "Red zone threshold (LOD × {multiple}):",
+
+                // CRM table
+                tableId: "ID",
+                tableValue: "Value",
+                tableDeviation: "Deviation (%)",
+                tableZScore: "Z-score",
+                tableStatus: "Status",
+                statusOk: "OK",
+                statusOutOfLimits: "Out of limits",
+
+                // Blanks status
+                statusBlankOk: "OK (≤ LOD)",
+                statusBlankHigh: "Elevated (between LOD and LOD × {multiple})",
+                statusBlankContamination: "Possible contamination (> LOD × {multiple})",
+
+                // Duplicates stats
+                statsRegressionEq: "Regression equation: y = {slope}x + {intercept}",
+                statsR2: "Correlation coefficient (R²):",
+                statsMeanAbsDiff: "Mean absolute difference:",
+                statsMeanRelDiff: "Mean relative difference:",
+
+                // Duplicates table
+                tableDiffAbs: "Abs. Diff.",
+                tableDiffRel: "Rel. Diff. (%)",
+
+                // Tooltip CRM
+                tooltipCrmId: "ID",
+                tooltipCrmValue: "Value:",
+                tooltipCrmDeviation: "Deviation:",
+                tooltipCrmZScore: "Z-score:",
+
+                // Tooltip Blanks
+                tooltipBlankId: "ID",
+                tooltipBlankValue: "Value:",
+
+                // Tooltip Duplicates
+                tooltipDupOriginal: "Original:",
+                tooltipDupReplicate: "Duplicate:",
+                tooltipDupDiffAbs: "Abs. diff.:",
+                tooltipDupDiffRel: "Rel. diff.:",
+
+                // Report
+                reportMainTitle: "QA/QC Report - GeoQAQC",
+                reportDateLabel: "Report date:",
+                reportUserLabel: "User:",
+                reportControlTypeLabel: "Control type:",
+                reportParamsTitle: "Analysis parameters",
+                reportStatsTitle: "Statistical summary",
+                reportChartTitle: "Control chart",
+                reportDataTitle: "Detailed data",
+                reportControlCrm: "CRM Standards",
+                reportControlBlanks: "Blanks",
+                reportControlDuplicates: "Duplicates",
+
+                // Params in report
+                reportCrmIdCol: "ID column:",
+                reportCrmValueCol: "Value column:",
+                reportCrmRefVal: "Reference value:",
+                reportCrmRefStd: "Reference standard deviation:",
+                reportCrmTol: "Tolerance:",
+                reportCrmUpper: "Upper limit:",
+                reportCrmLower: "Lower limit:",
+                reportCrmNPoints: "Number of points:",
+                reportBlankIdCol: "ID column:",
+                reportBlankValueCol: "Value column:",
+                reportBlankN: "Number of blanks:",
+                reportBlankLod: "Entered detection limit (LOD):",
+                reportBlankMultiple: "LOD multiple for red zone:",
+                reportDupOrigCol: "Original column:",
+                reportDupRepCol: "Duplicate column:",
+                reportDupN: "Number of pairs:",
+                reportDupEq: "Regression equation:",
+                reportDupR2: "R²:",
+
+                // Chart titles
+                chartTitleCrm: "GeoQAQC - CRM Control Chart - {valueColumn}",
+                chartTitleBlanks: "GeoQAQC - Blanks Control Chart - {valueColumn}",
+                chartTitleDuplicates: "GeoQAQC - Duplicates Analysis - {original} vs {replicate}",
+
+                // Dataset labels
+                dsMeasuredValue: "Measured value",
+                dsRefValue: "Reference value",
+                dsUpperLimit: "Upper limit",
+                dsLowerLimit: "Lower limit",
+                dsMean: "Mean",
+                dsLOD: "Detection limit (LOD)",
+                dsRedZone: "Red zone (LOD × {multiple})",
+                dsDuplicates: "Duplicates",
+                dsRegression: "Linear regression",
+                dsEqualityLine: "Equality line (y=x)",
+
+                // Theme
+                themeToggleDark: "Light theme",
+                themeToggleLight: "Dark theme"
+            }
+        };
+
+        let currentLang = 'fr';
+
+        function t(key, vars = {}) {
+            const dict = translations[currentLang] || translations.fr;
+            let str = dict[key] || key;
+            Object.keys(vars).forEach(k => {
+                str = str.replace(`{${k}}`, vars[k]);
+            });
+            return str;
+        }
+
+        function applyTranslations() {
+            document.documentElement.lang = currentLang === 'fr' ? 'fr' : 'en';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (!key) return;
+                const isInput = el.tagName.toLowerCase() === 'input' && (el.type === 'button' || el.type === 'submit');
+                const isButton = el.tagName.toLowerCase() === 'button';
+                const isInputText = el.tagName.toLowerCase() === 'input' && (el.type === 'text' || el.type === 'password' || el.type === 'number');
+
+                if (el.id === 'theme-toggle-btn') return;
+
+                const txt = t(key);
+
+                if (isButton || isInput) {
+                    el.textContent = txt;
+                } else if (isInputText) {
+                    // on ne touche pas aux placeholders ici
+                } else {
+                    if (key === 'blankRules') {
+                        el.innerHTML = txt;
+                    } else {
+                        el.textContent = txt;
+                    }
+                }
+            });
+
+            // Placeholder neutre pour la zone de collage
+            document.getElementById('pasted-data').placeholder = currentLang === 'fr'
+                ? "ID,Élément1,Élément2,Élément3..."
+                : "ID,Element1,Element2,Element3...";
+
+            if (!currentUser) {
+                headerUserEl.textContent = t('headerNoUser');
+            }
+
+            updateThemeToggleText();
+        }
+
+        // =========================
+        //      GESTION ONGLET
+        // =========================
         const tabButtons = document.querySelectorAll('.tab-button');
         const tabContents = document.querySelectorAll('.tab-content');
-        
+
         tabButtons.forEach(button => {
             button.addEventListener('click', () => {
                 const tabId = button.getAttribute('data-tab');
-                
+
                 tabButtons.forEach(btn => btn.classList.remove('active'));
                 tabContents.forEach(content => content.classList.remove('active'));
-                
+
                 button.classList.add('active');
                 document.getElementById(`${tabId}-tab`).classList.add('active');
             });
         });
-        
+
         // Variables globales
         let parsedData = null;
         let headers = [];
         let chartInstance = null;
-        
-        // Gestion du type de contrôle
+
         const controlTypeSelect = document.getElementById('control-type');
-        const crmSettings = document.getElementById('crm-settings');
-        
+        const crmSettings   = document.getElementById('crm-settings');
+        const blankSettings = document.getElementById('blank-settings');
+
         controlTypeSelect.addEventListener('change', () => {
-            if (controlTypeSelect.value === 'crm') {
+            const type = controlTypeSelect.value;
+            if (type === 'crm') {
                 crmSettings.style.display = 'block';
+                blankSettings.style.display = 'none';
+            } else if (type === 'blank') {
+                crmSettings.style.display = 'none';
+                blankSettings.style.display = 'block';
             } else {
                 crmSettings.style.display = 'none';
+                blankSettings.style.display = 'none';
             }
         });
-        
-        // Gestion du type de tolérance
+
         const tolerancePercentRadio = document.getElementById('tolerance-percent');
-        const toleranceStddevRadio = document.getElementById('tolerance-stddev');
-        const percentInput = document.getElementById('percent-input');
-        const stddevInput = document.getElementById('stddev-input');
-        
+        const toleranceStddevRadio  = document.getElementById('tolerance-stddev');
+        const percentInput          = document.getElementById('percent-input');
+        const stddevInput           = document.getElementById('stddev-input');
+
         tolerancePercentRadio.addEventListener('change', () => {
             percentInput.style.display = 'block';
-            stddevInput.style.display = 'none';
+            stddevInput.style.display  = 'none';
         });
-        
+
         toleranceStddevRadio.addEventListener('change', () => {
             percentInput.style.display = 'none';
-            stddevInput.style.display = 'block';
+            stddevInput.style.display  = 'block';
         });
-        
-        // Navigation entre les onglets
+
         document.getElementById('next-to-data').addEventListener('click', () => {
             document.querySelector('[data-tab="paste"]').click();
         });
-        
-        // Traitement des données collées
+
         document.getElementById('process-pasted-data').addEventListener('click', () => {
             const data = document.getElementById('pasted-data').value;
-            const separator = document.getElementById('data-separator').value === '\\t' 
-                ? '\t' 
-                : document.getElementById('data-separator').value;
-            
+            const sepVal = document.getElementById('data-separator').value;
+            const sep  = sepVal === '\\t' ? '\t' : sepVal;
             if (!data) {
-                alert("Veuillez coller des données avant de continuer.");
+                alert(t('alertPasteNoData'));
                 return;
             }
-            
             parsedData = Papa.parse(data, {
-                delimiter: separator,
+                delimiter: sep,
                 header: true,
                 skipEmptyLines: true
             });
-            
             if (parsedData.errors.length > 0) {
-                alert("Erreur lors de l'analyse des données: " + parsedData.errors[0].message);
+                alert(t('alertPasteError') + parsedData.errors[0].message);
                 return;
             }
-            
             headers = parsedData.meta.fields;
             prepareColumnSelection(headers);
             document.querySelector('[data-tab="analyze"]').click();
         });
-        
-        // Traitement des données importées
+
         document.getElementById('process-imported-data').addEventListener('click', () => {
             const fileInput = document.getElementById('file-input');
-            const separator = document.getElementById('file-separator').value === '\\t' 
-                ? '\t' 
-                : document.getElementById('file-separator').value;
-            
+            const sepVal = document.getElementById('file-separator').value;
+            const sep = sepVal === '\\t' ? '\t' : sepVal;
             if (!fileInput.files || !fileInput.files[0]) {
-                alert("Veuillez sélectionner un fichier avant de continuer.");
+                alert(t('alertFileNoData'));
                 return;
             }
-            
             const file = fileInput.files[0];
             const reader = new FileReader();
-            
             reader.onload = function(e) {
                 const csvData = e.target.result;
                 parsedData = Papa.parse(csvData, {
-                    delimiter: separator,
+                    delimiter: sep,
                     header: true,
                     skipEmptyLines: true
                 });
-                
                 if (parsedData.errors.length > 0) {
-                    alert("Erreur lors de l'analyse du fichier: " + parsedData.errors[0].message);
+                    alert(t('alertFileError') + parsedData.errors[0].message);
                     return;
                 }
-                
                 headers = parsedData.meta.fields;
                 prepareColumnSelection(headers);
                 document.querySelector('[data-tab="analyze"]').click();
             };
-            
             reader.readAsText(file);
         });
-        
-        // Préparation de la sélection des colonnes
+
         function prepareColumnSelection(headers) {
             document.getElementById('column-selection').style.display = 'block';
-            
-            const controlType = document.getElementById('control-type').value;
-            document.getElementById('column-selection-crm').style.display = 'none';
+            const type = document.getElementById('control-type').value;
+            document.getElementById('column-selection-crm').style.display       = 'none';
             document.getElementById('column-selection-duplicate').style.display = 'none';
-            document.getElementById('column-selection-blank').style.display = 'none';
-            
-            if (controlType === 'crm') {
+            document.getElementById('column-selection-blank').style.display     = 'none';
+
+            if (type === 'crm') {
                 document.getElementById('column-selection-crm').style.display = 'block';
-                populateSelectWithOptions('crm-id-column', headers);
-                populateSelectWithOptions('crm-value-column', headers);
-            } else if (controlType === 'duplicate') {
+                populateSelect('crm-id-column', headers);
+                populateSelect('crm-value-column', headers);
+            } else if (type === 'duplicate') {
                 document.getElementById('column-selection-duplicate').style.display = 'block';
-                populateSelectWithOptions('duplicate-original-column', headers);
-                populateSelectWithOptions('duplicate-replicate-column', headers);
-            } else if (controlType === 'blank') {
+                populateSelect('duplicate-original-column', headers);
+                populateSelect('duplicate-replicate-column', headers);
+            } else if (type === 'blank') {
                 document.getElementById('column-selection-blank').style.display = 'block';
-                populateSelectWithOptions('blank-id-column', headers);
-                populateSelectWithOptions('blank-value-column', headers);
+                populateSelect('blank-id-column', headers);
+                populateSelect('blank-value-column', headers);
             }
         }
-        
-        // Remplir les sélecteurs avec les options
-        function populateSelectWithOptions(selectId, options) {
-            const select = document.getElementById(selectId);
-            select.innerHTML = '';
-            
-            options.forEach(option => {
-                const optElement = document.createElement('option');
-                optElement.value = option;
-                optElement.textContent = option;
-                select.appendChild(optElement);
+
+        function populateSelect(id, options) {
+            const sel = document.getElementById(id);
+            sel.innerHTML = '';
+            options.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o;
+                opt.textContent = o;
+                sel.appendChild(opt);
             });
         }
-        
-        // Génération du graphique
+
         document.getElementById('generate-chart').addEventListener('click', () => {
             if (!parsedData || !parsedData.data || parsedData.data.length === 0) {
-                alert("Aucune donnée disponible. Veuillez d'abord importer ou coller des données.");
+                alert(t('alertNoParsedData'));
                 return;
             }
-            
-            const controlType = document.getElementById('control-type').value;
-            
-            if (controlType === 'crm') {
-                generateCRMChart();
-            } else if (controlType === 'duplicate') {
-                generateDuplicateChart();
-            } else if (controlType === 'blank') {
-                generateBlankChart();
-            }
+            const type = document.getElementById('control-type').value;
+            if (type === 'crm')       generateCRMChart();
+            else if (type === 'duplicate') generateDuplicateChart();
+            else if (type === 'blank')     generateBlankChart();
         });
-        
-        // Fonction pour générer une carte de contrôle CRM
+
+        // ------- CRM -------
         function generateCRMChart() {
-            const idColumn = document.getElementById('crm-id-column').value;
+            const idColumn    = document.getElementById('crm-id-column').value;
             const valueColumn = document.getElementById('crm-value-column').value;
-            const referenceValue = parseFloat(document.getElementById('reference-value').value);
+            const referenceValue  = parseFloat(document.getElementById('reference-value').value);
             const referenceStdDev = parseFloat(document.getElementById('reference-stddev').value);
-            
-            const toleranceType = document.querySelector('input[name="tolerance-type"]:checked').value;
+
+            const tolType = document.querySelector('input[name="tolerance-type"]:checked').value;
             let upperLimit, lowerLimit;
-            
             if (isNaN(referenceValue)) {
-                alert("Veuillez entrer une valeur de référence valide.");
+                alert(t('alertCrmNoRef'));
                 return;
             }
-            
-            // Calcul des limites en fonction du type de tolérance
-            if (toleranceType === 'percent') {
-                const tolerancePercent = parseFloat(document.getElementById('tolerance-percent-value').value) / 100;
-                upperLimit = referenceValue * (1 + tolerancePercent);
-                lowerLimit = referenceValue * (1 - tolerancePercent);
-            } else { // stddev
+            if (tolType === 'percent') {
+                const tolPct = parseFloat(document.getElementById('tolerance-percent-value').value) / 100;
+                upperLimit = referenceValue * (1 + tolPct);
+                lowerLimit = referenceValue * (1 - tolPct);
+            } else {
                 if (isNaN(referenceStdDev)) {
-                    alert("Veuillez entrer une valeur d'écart-type de référence valide.");
+                    alert(t('alertCrmNoStdDev'));
                     return;
                 }
-                const toleranceStdDev = parseFloat(document.getElementById('tolerance-stddev-value').value);
-                upperLimit = referenceValue + (toleranceStdDev * referenceStdDev);
-                lowerLimit = referenceValue - (toleranceStdDev * referenceStdDev);
+                const tolSD = parseFloat(document.getElementById('tolerance-stddev-value').value);
+                upperLimit = referenceValue + tolSD * referenceStdDev;
+                lowerLimit = referenceValue - tolSD * referenceStdDev;
             }
-            
-            const data = parsedData.data.map(row => ({
-                id: row[idColumn],
-                value: parseFloat(row[valueColumn])
-            })).filter(item => !isNaN(item.value));
-            
+
+            const data = parsedData.data.map(r => ({
+                id: r[idColumn],
+                value: parseFloat(r[valueColumn])
+            })).filter(d => !isNaN(d.value));
             if (data.length === 0) {
-                alert("Aucune donnée valide trouvée pour l'analyse.");
+                alert(t('alertNoValidData'));
                 return;
             }
-            
-            // Calcul des statistiques
-            const values = data.map(item => item.value);
-            const mean = values.reduce((a, b) => a + b, 0) / values.length;
-            const stdDev = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length);
-            const min = Math.min(...values);
-            const max = Math.max(...values);
-            
-            // Création du graphique
+            const values = data.map(d => d.value);
+            const mean   = values.reduce((a,b)=>a+b,0)/values.length;
+            const stdDev = Math.sqrt(values.reduce((a,b)=>a+Math.pow(b-mean,2),0)/values.length);
+            const min    = Math.min(...values);
+            const max    = Math.max(...values);
+
             const ctx = document.getElementById('chart').getContext('2d');
-            
-            if (chartInstance) {
-                chartInstance.destroy();
-            }
-            
-            // Filtrer les données pour ne pas avoir de valeurs null ou undefined
-            const validData = data.filter(d => d.id && d.value !== undefined && d.value !== null);
-            
+            if (chartInstance) chartInstance.destroy();
+            const validData = data.filter(d => d.id);
+
             chartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: validData.map(item => item.id),
+                    labels: validData.map(d => d.id),
                     datasets: [
                         {
-                            label: 'Valeur mesurée',
-                            data: validData.map(item => item.value),
-                            borderColor: 'rgba(75, 192, 192, 1)',
-                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            label: t('dsMeasuredValue'),
+                            data: validData.map(d => d.value),
+                            borderColor: 'rgba(56, 189, 248, 1)',
+                            backgroundColor: 'rgba(56, 189, 248, 0.2)',
                             borderWidth: 2,
                             pointRadius: 5,
                             pointHoverRadius: 7
                         },
                         {
-                            label: 'Valeur référence',
+                            label: t('dsRefValue'),
                             data: Array(validData.length).fill(referenceValue),
-                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderColor: 'rgba(37, 99, 235, 1)',
                             borderWidth: 2,
                             borderDash: [5, 5],
-                            pointRadius: 0,
-                            fill: false
+                            pointRadius: 0
                         },
                         {
-                            label: 'Limite supérieure',
+                            label: t('dsUpperLimit'),
                             data: Array(validData.length).fill(upperLimit),
-                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
                             borderWidth: 2,
                             borderDash: [5, 5],
-                            pointRadius: 0,
-                            fill: false
+                            pointRadius: 0
                         },
                         {
-                            label: 'Limite inférieure',
+                            label: t('dsLowerLimit'),
                             data: Array(validData.length).fill(lowerLimit),
-                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
                             borderWidth: 2,
                             borderDash: [5, 5],
-                            pointRadius: 0,
-                            fill: false
+                            pointRadius: 0
                         }
                     ]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: false,
-                            title: {
-                                display: true,
-                                text: valueColumn
-                            }
-                        },
-                        x: {
-                            title: {
-                                display: true,
-                                text: idColumn
-                            }
-                        }
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    scales:{
+                        y:{ title:{display:true,text:valueColumn} },
+                        x:{ title:{display:true,text:idColumn} }
                     },
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: `GeoQAQC - Carte de Contrôle CRM - ${valueColumn}`
+                    plugins:{
+                        title:{
+                            display:true,
+                            text:t('chartTitleCrm', { valueColumn })
                         },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const dataIndex = context.dataIndex;
-                                    const datasetIndex = context.datasetIndex;
-                                    
-                                    if (datasetIndex === 0) {
-                                        const value = validData[dataIndex].value;
-                                        const deviation = ((value - referenceValue) / referenceValue) * 100;
-                                        const zScore = referenceStdDev ? ((value - referenceValue) / referenceStdDev) : null;
-                                        
-                                        const labels = [
-                                            `ID: ${validData[dataIndex].id}`,
-                                            `Valeur: ${value.toFixed(4)}`,
-                                            `Écart: ${deviation.toFixed(2)}%`
-                                        ];
-                                        
-                                        if (zScore !== null && !isNaN(zScore)) {
-                                            labels.push(`Z-score: ${zScore.toFixed(2)}`);
-                                        }
-                                        
-                                        return labels;
-                                    } else {
-                                        return context.dataset.label + ': ' + context.parsed.y.toFixed(4);
-                                    }
+                        tooltip:{
+                            callbacks:{
+                                label(ctx){
+                                    if (ctx.datasetIndex!==0) return ctx.dataset.label+': '+ctx.parsed.y.toFixed(4);
+                                    const i = ctx.dataIndex;
+                                    const v = validData[i].value;
+                                    const dev = ((v-referenceValue)/referenceValue)*100;
+                                    const z   = referenceStdDev ? (v-referenceValue)/referenceStdDev : null;
+                                    const lines = [
+                                        `${t('tooltipCrmId')}: ${validData[i].id}`,
+                                        `${t('tooltipCrmValue')} ${v.toFixed(4)}`,
+                                        `${t('tooltipCrmDeviation')} ${dev.toFixed(2)}%`
+                                    ];
+                                    if (z!==null && !isNaN(z)) lines.push(`${t('tooltipCrmZScore')} ${z.toFixed(2)}`);
+                                    return lines;
                                 }
                             }
                         }
                     }
                 }
             });
-            
-            // Affichage des statistiques
-            document.getElementById('results').style.display = 'block';
-            
-            let toleranceInfo = '';
-            if (toleranceType === 'percent') {
-                const tolerancePercent = parseFloat(document.getElementById('tolerance-percent-value').value);
-                toleranceInfo = `Tolérance: ${tolerancePercent.toFixed(2)}%`;
+
+            document.getElementById('results').style.display='block';
+            let tolInfo='';
+            if (tolType==='percent') {
+                const p=parseFloat(document.getElementById('tolerance-percent-value').value);
+                tolInfo = t('statsTolPercent', { value: p.toFixed(2) });
             } else {
-                const toleranceStdDev = parseFloat(document.getElementById('tolerance-stddev-value').value);
-                toleranceInfo = `Tolérance: ${toleranceStdDev.toFixed(1)} × écart-type`;
+                const s=parseFloat(document.getElementById('tolerance-stddev-value').value);
+                tolInfo = t('statsTolStdDev', { value: s.toFixed(1) });
             }
-            
-            document.getElementById('stats-summary').innerHTML = `
-                <p><strong>Statistiques:</strong></p>
-                <p>Valeur de référence: ${referenceValue.toFixed(4)}</p>
-                ${referenceStdDev ? `<p>Écart-type de référence: ${referenceStdDev.toFixed(4)}</p>` : ''}
-                <p>${toleranceInfo}</p>
-                <p>Limite supérieure: ${upperLimit.toFixed(4)}</p>
-                <p>Limite inférieure: ${lowerLimit.toFixed(4)}</p>
-                <p>Moyenne: ${mean.toFixed(4)}</p>
-                <p>Écart-type: ${stdDev.toFixed(4)}</p>
-                <p>Min: ${min.toFixed(4)}</p>
-                <p>Max: ${max.toFixed(4)}</p>
+            const statsHTML = `
+                <p><strong>${t('statsTitle')}</strong></p>
+                <p>${t('statsRefValue')} ${referenceValue.toFixed(4)}</p>
+                ${referenceStdDev?`<p>${t('statsRefStdDev')} ${referenceStdDev.toFixed(4)}</p>`:''}
+                <p>${tolInfo}</p>
+                <p>${t('statsUpperLimit')} ${upperLimit.toFixed(4)}</p>
+                <p>${t('statsLowerLimit')} ${lowerLimit.toFixed(4)}</p>
+                <p>${t('statsMean')} ${mean.toFixed(4)}</p>
+                <p>${t('statsStdDev')} ${stdDev.toFixed(4)}</p>
+                <p>${t('statsMin')} ${min.toFixed(4)}</p>
+                <p>${t('statsMax')} ${max.toFixed(4)}</p>
             `;
-            
-            // Tableau des données
-            const tableContainer = document.getElementById('data-table-container');
+            document.getElementById('stats-summary').innerHTML = statsHTML;
+
             let tableHTML = `
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Valeur</th>
-                            <th>Écart (%)</th>
-                            ${referenceStdDev ? '<th>Z-score</th>' : ''}
-                            <th>Statut</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-            
-            validData.forEach(item => {
-                const deviation = ((item.value - referenceValue) / referenceValue) * 100;
-                const zScore = referenceStdDev ? ((item.value - referenceValue) / referenceStdDev) : null;
-                const status = (item.value <= upperLimit && item.value >= lowerLimit) ? 'OK' : 'Hors limites';
-                const statusClass = status === 'OK' ? 'status-ok' : 'status-error';
-                
+                <table><thead><tr>
+                    <th>${t('tableId')}</th><th>${t('tableValue')}</th><th>${t('tableDeviation')}</th>
+                    ${referenceStdDev?`<th>${t('tableZScore')}</th>`:''}
+                    <th>${t('tableStatus')}</th>
+                </tr></thead><tbody>`;
+            validData.forEach(d=>{
+                const dev=((d.value-referenceValue)/referenceValue)*100;
+                const z=referenceStdDev?((d.value-referenceValue)/referenceStdDev):null;
+                const ok=(d.value<=upperLimit && d.value>=lowerLimit);
                 tableHTML += `
                     <tr>
-                        <td>${item.id}</td>
-                        <td>${item.value.toFixed(4)}</td>
-                        <td>${deviation.toFixed(2)}%</td>
-                        ${referenceStdDev ? `<td>${zScore.toFixed(2)}</td>` : ''}
-                        <td class="${statusClass}">${status}</td>
-                    </tr>
-                `;
+                        <td>${d.id}</td>
+                        <td>${d.value.toFixed(4)}</td>
+                        <td>${dev.toFixed(2)}%</td>
+                        ${referenceStdDev?`<td>${z.toFixed(2)}</td>`:''}
+                        <td class="${ok?'status-ok':'status-error'}">${ok?t('statusOk'):t('statusOutOfLimits')}</td>
+                    </tr>`;
             });
-            
-            tableHTML += `
-                    </tbody>
-                </table>
-            `;
-            
-            tableContainer.innerHTML = tableHTML;
+            tableHTML+='</tbody></table>';
+            document.getElementById('data-table-container').innerHTML = tableHTML;
+
+            const controlTypeLabel = t('reportControlCrm');
+            let tolText='';
+            if (tolType==='percent') {
+                const p=parseFloat(document.getElementById('tolerance-percent-value').value);
+                tolText = t('statsTolPercent', { value: p.toFixed(2) });
+            } else {
+                const s=parseFloat(document.getElementById('tolerance-stddev-value').value);
+                tolText = t('statsTolStdDev', { value: s.toFixed(1) });
+            }
+            const paramsHTML = `
+                <ul>
+                    <li><strong>${t('reportCrmIdCol')}</strong> ${idColumn}</li>
+                    <li><strong>${t('reportCrmValueCol')}</strong> ${valueColumn}</li>
+                    <li><strong>${t('reportCrmRefVal')}</strong> ${referenceValue.toFixed(4)}</li>
+                    ${referenceStdDev?`<li><strong>${t('reportCrmRefStd')}</strong> ${referenceStdDev.toFixed(4)}</li>`:''}
+                    <li><strong>${t('reportCrmTol')}</strong> ${tolText}</li>
+                    <li><strong>${t('reportCrmUpper')}</strong> ${upperLimit.toFixed(4)}</li>
+                    <li><strong>${t('reportCrmLower')}</strong> ${lowerLimit.toFixed(4)}</li>
+                    <li><strong>${t('reportCrmNPoints')}</strong> ${validData.length}</li>
+                </ul>`;
+            buildQaQcReport({
+                controlTypeLabel,
+                parametersHTML: paramsHTML,
+                statsHTML,
+                tableHTML
+            });
         }
-        
-        // Fonction pour générer une carte de contrôle pour les duplicatas
+
+        // ------- Duplicatas -------
         function generateDuplicateChart() {
-            const originalColumn = document.getElementById('duplicate-original-column').value;
+            const originalColumn  = document.getElementById('duplicate-original-column').value;
             const replicateColumn = document.getElementById('duplicate-replicate-column').value;
-            
-            const data = parsedData.data.map(row => ({
-                original: parseFloat(row[originalColumn]),
-                replicate: parseFloat(row[replicateColumn])
-            })).filter(item => !isNaN(item.original) && !isNaN(item.replicate));
-            
-            if (data.length === 0) {
-                alert("Aucune donnée valide trouvée pour l'analyse.");
+            const data = parsedData.data.map(r=>({
+                original: parseFloat(r[originalColumn]),
+                replicate:parseFloat(r[replicateColumn])
+            })).filter(d=>!isNaN(d.original)&&!isNaN(d.replicate));
+            if (!data.length) {
+                alert(t('alertNoValidData'));
                 return;
             }
-            
-            // Calcul de la régression linéaire
-            const x = data.map(item => item.original);
-            const y = data.map(item => item.replicate);
-            
-            const n = x.length;
-            const sumX = x.reduce((a, b) => a + b, 0);
-            const sumY = y.reduce((a, b) => a + b, 0);
-            const sumXY = x.reduce((a, b, i) => a + b * y[i], 0);
-            const sumXX = x.reduce((a, b) => a + b * b, 0);
-            const sumYY = y.reduce((a, b) => a + b * b, 0);
-            
-            const numerator = n * sumXY - sumX * sumY;
-            const denominator = (n * sumXX - sumX * sumX);
-            const slope = denominator !== 0 ? numerator / denominator : 0;
-            const intercept = n !== 0 ? (sumY - slope * sumX) / n : 0;
-            const rDenom = Math.sqrt((n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY));
-            const r = rDenom !== 0 ? numerator / rDenom : 0;
-            
-            // Calcul des statistiques
-            const differences = data.map(item => Math.abs(item.replicate - item.original));
-            const meanDiff = differences.reduce((a, b) => a + b, 0) / differences.length;
-            const relativeDiff = data.map(item => {
-                const avg = (item.original + item.replicate) / 2;
-                return avg !== 0 ? Math.abs(item.replicate - item.original) / avg * 100 : 0;
+            const x=data.map(d=>d.original);
+            const y=data.map(d=>d.replicate);
+            const n=x.length;
+            const sumX=x.reduce((a,b)=>a+b,0);
+            const sumY=y.reduce((a,b)=>a+b,0);
+            const sumXY=x.reduce((a,b,i)=>a+b*y[i],0);
+            const sumXX=x.reduce((a,b)=>a+b*b,0);
+            const sumYY=y.reduce((a,b)=>a+b*b,0);
+            const num=n*sumXY-sumX*sumY;
+            const den=n*sumXX-sumX*sumX;
+            const slope=den!==0?num/den:0;
+            const intercept=n!==0?(sumY-slope*sumX)/n:0;
+            const rDen=Math.sqrt((n*sumXX-sumX*sumX)*(n*sumYY-sumY*sumY));
+            const r=rDen!==0?num/rDen:0;
+            const diffsAbs=data.map(d=>Math.abs(d.replicate-d.original));
+            const meanDiff=diffsAbs.reduce((a,b)=>a+b,0)/diffsAbs.length;
+            const diffsRel=data.map(d=>{
+                const avg=(d.original+d.replicate)/2;
+                return avg!==0?Math.abs(d.replicate-d.original)/avg*100:0;
             });
-            const meanRelativeDiff = relativeDiff.reduce((a, b) => a + b, 0) / relativeDiff.length;
-            
-            // Création du graphique
-            const ctx = document.getElementById('chart').getContext('2d');
-            
-            if (chartInstance) {
-                chartInstance.destroy();
+            const meanRel=diffsRel.reduce((a,b)=>a+b,0)/diffsRel.length;
+            const minVal=Math.min(Math.min(...x),Math.min(...y));
+            const maxVal=Math.max(Math.max(...x),Math.max(...y));
+            const range=maxVal-minVal||1;
+            const step=range/10;
+            const regPts=[];
+            for(let i=minVal-step;i<=maxVal+step;i+=step){
+                regPts.push({x:i,y:slope*i+intercept});
             }
-            
-            // Trouver les valeurs min et max pour définir les limites du graphique
-            const minVal = Math.min(Math.min(...x), Math.min(...y));
-            const maxVal = Math.max(Math.max(...x), Math.max(...y));
-            const range = maxVal - minVal || 1;
-            
-            // Créer des points pour la ligne de régression
-            const regressionPoints = [];
-            const step = range / 10;
-            for (let i = minVal - step; i <= maxVal + step; i += step) {
-                regressionPoints.push({
-                    x: i,
-                    y: slope * i + intercept
-                });
+            const idealPts=[];
+            for(let i=minVal-step;i<=maxVal+step;i+=step){
+                idealPts.push({x:i,y:i});
             }
-            
-            // Créer des points pour la ligne d'égalité parfaite (y = x)
-            const idealPoints = [];
-            for (let i = minVal - step; i <= maxVal + step; i += step) {
-                idealPoints.push({
-                    x: i,
-                    y: i
-                });
-            }
-            
-            chartInstance = new Chart(ctx, {
-                type: 'scatter',
-                data: {
-                    datasets: [
+            const ctx=document.getElementById('chart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance=new Chart(ctx,{
+                type:'scatter',
+                data:{
+                    datasets:[
                         {
-                            label: 'Duplicatas',
-                            data: data.map(item => ({
-                                x: item.original,
-                                y: item.replicate
-                            })),
-                            backgroundColor: 'rgba(75, 192, 192, 0.8)',
-                            pointRadius: 6,
-                            pointHoverRadius: 8
+                            label:t('dsDuplicates'),
+                            data:data.map(d=>({x:d.original,y:d.replicate})),
+                            backgroundColor:'rgba(56,189,248,0.8)',
+                            pointRadius:6,
+                            pointHoverRadius:8
                         },
                         {
-                            label: 'Régression linéaire',
-                            data: regressionPoints,
-                            showLine: true,
-                            fill: false,
-                            borderColor: 'rgba(255, 99, 132, 1)',
-                            backgroundColor: 'rgba(255, 99, 132, 1)',
-                            borderWidth: 2,
-                            pointRadius: 0
+                            label:t('dsRegression'),
+                            data:regPts,
+                            showLine:true,
+                            borderColor:'rgba(239,68,68,1)',
+                            borderWidth:2,
+                            pointRadius:0
                         },
                         {
-                            label: 'Ligne d\'égalité (y=x)',
-                            data: idealPoints,
-                            showLine: true,
-                            fill: false,
-                            borderColor: 'rgba(54, 162, 235, 1)',
-                            backgroundColor: 'rgba(54, 162, 235, 1)',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 0
+                            label:t('dsEqualityLine'),
+                            data:idealPts,
+                            showLine:true,
+                            borderColor:'rgba(37,99,235,1)',
+                            borderWidth:2,
+                            borderDash:[5,5],
+                            pointRadius:0
                         }
                     ]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {
-                            type: 'linear',
-                            position: 'bottom',
-                            title: {
-                                display: true,
-                                text: originalColumn
-                            }
-                        },
-                        y: {
-                            title: {
-                                display: true,
-                                text: replicateColumn
-                            }
-                        }
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    scales:{
+                        x:{type:'linear',position:'bottom',title:{display:true,text:originalColumn}},
+                        y:{title:{display:true,text:replicateColumn}}
                     },
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: `GeoQAQC - Analyse des Duplicatas - ${originalColumn} vs ${replicateColumn}`
+                    plugins:{
+                        title:{
+                            display:true,
+                            text:t('chartTitleDuplicates',{original:originalColumn,replicate:replicateColumn})
                         },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const datasetIndex = context.datasetIndex;
-                                    
-                                    if (datasetIndex === 0) {
-                                        const original = context.parsed.x;
-                                        const replicate = context.parsed.y;
-                                        const diff = Math.abs(replicate - original);
-                                        const relativeDiff = ((replicate - original) / ((original + replicate) / 2)) * 100;
-                                        
-                                        return [
-                                            `Original: ${original.toFixed(4)}`,
-                                            `Duplicata: ${replicate.toFixed(4)}`,
-                                            `Diff. abs.: ${diff.toFixed(4)}`,
-                                            `Diff. rel.: ${relativeDiff.toFixed(2)}%`
-                                        ];
-                                    } else {
-                                        return context.dataset.label;
-                                    }
-                                }
-                            }
-                        }
+                        tooltip:{callbacks:{label(ctx){
+                            if(ctx.datasetIndex!==0)return ctx.dataset.label;
+                            const o=ctx.parsed.x;
+                            const rVal=ctx.parsed.y;
+                            const d=Math.abs(rVal-o);
+                            const rel=((rVal-o)/((o+rVal)/2))*100;
+                            return [
+                                `${t('tooltipDupOriginal')} ${o.toFixed(4)}`,
+                                `${t('tooltipDupReplicate')} ${rVal.toFixed(4)}`,
+                                `${t('tooltipDupDiffAbs')} ${d.toFixed(4)}`,
+                                `${t('tooltipDupDiffRel')} ${rel.toFixed(2)}%`
+                            ];
+                        }}}
                     }
                 }
             });
-            
-            // Affichage des statistiques
-            document.getElementById('results').style.display = 'block';
-            document.getElementById('stats-summary').innerHTML = `
-                <p><strong>Statistiques:</strong></p>
-                <p>Équation de régression: y = ${slope.toFixed(4)}x + ${intercept.toFixed(4)}</p>
-                <p>Coefficient de corrélation (R²): ${(r * r).toFixed(4)}</p>
-                <p>Différence absolue moyenne: ${meanDiff.toFixed(4)}</p>
-                <p>Différence relative moyenne: ${meanRelativeDiff.toFixed(2)}%</p>
-            `;
-            
-            // Tableau des données
-            const tableContainer = document.getElementById('data-table-container');
-            let tableHTML = `
-                <table>
-                    <thead>
-                        <tr>
-                            <th>${originalColumn}</th>
-                            <th>${replicateColumn}</th>
-                            <th>Diff. Abs.</th>
-                            <th>Diff. Rel. (%)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-            
-            data.forEach((item) => {
-                const diffAbs = Math.abs(item.replicate - item.original);
-                const avg = (item.original + item.replicate) / 2;
-                const diffRel = avg !== 0 ? (Math.abs(item.replicate - item.original) / avg) * 100 : 0;
-                
-                tableHTML += `
+            document.getElementById('results').style.display='block';
+            const statsHTML=`
+                <p><strong>${t('statsTitle')}</strong></p>
+                <p>${t('statsRegressionEq',{slope:slope.toFixed(4),intercept:intercept.toFixed(4)})}</p>
+                <p>${t('statsR2')} ${(r*r).toFixed(4)}</p>
+                <p>${t('statsMeanAbsDiff')} ${meanDiff.toFixed(4)}</p>
+                <p>${t('statsMeanRelDiff')} ${meanRel.toFixed(2)}%</p>`;
+            document.getElementById('stats-summary').innerHTML=statsHTML;
+            let tableHTML=`
+                <table><thead><tr>
+                    <th>${originalColumn}</th>
+                    <th>${replicateColumn}</th>
+                    <th>${t('tableDiffAbs')}</th>
+                    <th>${t('tableDiffRel')}</th>
+                </tr></thead><tbody>`;
+            data.forEach(d=>{
+                const diffAbs=Math.abs(d.replicate-d.original);
+                const avg=(d.original+d.replicate)/2;
+                const diffRel=avg!==0?(Math.abs(d.replicate-d.original)/avg)*100:0;
+                tableHTML+=`
                     <tr>
-                        <td>${item.original.toFixed(4)}</td>
-                        <td>${item.replicate.toFixed(4)}</td>
+                        <td>${d.original.toFixed(4)}</td>
+                        <td>${d.replicate.toFixed(4)}</td>
                         <td>${diffAbs.toFixed(4)}</td>
                         <td>${diffRel.toFixed(2)}</td>
-                    </tr>
-                `;
+                    </tr>`;
             });
-            
-            tableHTML += `
-                    </tbody>
-                </table>
-            `;
-            
-            tableContainer.innerHTML = tableHTML;
+            tableHTML+='</tbody></table>';
+            document.getElementById('data-table-container').innerHTML=tableHTML;
+
+            const controlTypeLabel=t('reportControlDuplicates');
+            const paramsHTML=`
+                <ul>
+                    <li><strong>${t('reportDupOrigCol')}</strong> ${originalColumn}</li>
+                    <li><strong>${t('reportDupRepCol')}</strong> ${replicateColumn}</li>
+                    <li><strong>${t('reportDupN')}</strong> ${data.length}</li>
+                    <li><strong>${t('reportDupEq')}</strong> y = ${slope.toFixed(4)}x + ${intercept.toFixed(4)}</li>
+                    <li><strong>${t('reportDupR2')}</strong> ${(r*r).toFixed(4)}</li>
+                </ul>`;
+            buildQaQcReport({
+                controlTypeLabel,
+                parametersHTML:paramsHTML,
+                statsHTML,
+                tableHTML
+            });
         }
-        
-        // Fonction pour générer une carte de contrôle pour les blancs
+
+        // ------- Blancs -------
         function generateBlankChart() {
-            const idColumn = document.getElementById('blank-id-column').value;
+            const idColumn    = document.getElementById('blank-id-column').value;
             const valueColumn = document.getElementById('blank-value-column').value;
-            
-            const data = parsedData.data.map(row => ({
-                id: row[idColumn],
-                value: parseFloat(row[valueColumn])
-            })).filter(item => !isNaN(item.value));
-            
-            if (data.length === 0) {
-                alert("Aucune donnée valide trouvée pour l'analyse.");
+
+            const lodGlobal        = document.getElementById('blank-lod-global').value;
+            const lodMultipleGlobal= document.getElementById('blank-lod-multiple-global').value;
+
+            const userLOD      = parseFloat(lodGlobal);
+            const lodMultiple  = parseFloat(lodMultipleGlobal);
+
+            if (isNaN(userLOD) || userLOD <= 0) {
+                alert(t('alertBlankNoLOD'));
                 return;
             }
-            
-            // Calcul des statistiques
-            const values = data.map(item => item.value);
-            const mean = values.reduce((a, b) => a + b, 0) / values.length;
-            const stdDev = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length);
-            const min = Math.min(...values);
-            const max = Math.max(...values);
-            
-            // Limites de détection estimées
-            const lod = mean + 3 * stdDev;
-            
-            // Création du graphique
-            const ctx = document.getElementById('chart').getContext('2d');
-            
-            if (chartInstance) {
-                chartInstance.destroy();
+            if (isNaN(lodMultiple) || lodMultiple < 1) {
+                alert(t('alertBlankNoMultiple'));
+                return;
             }
-            
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: data.map(item => item.id),
-                    datasets: [
+
+            const data = parsedData.data.map(r=>({
+                id: r[idColumn],
+                value: parseFloat(r[valueColumn])
+            })).filter(d=>!isNaN(d.value));
+            if (!data.length) {
+                alert(t('alertNoValidData'));
+                return;
+            }
+            const values=data.map(d=>d.value);
+            const mean  =values.reduce((a,b)=>a+b,0)/values.length;
+            const stdDev=Math.sqrt(values.reduce((a,b)=>a+Math.pow(b-mean,2),0)/values.length);
+            const min   =Math.min(...values);
+            const max   =Math.max(...values);
+
+            const lod    = userLOD;
+            const lodRed = userLOD * lodMultiple;
+
+            const ctx=document.getElementById('chart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance=new Chart(ctx,{
+                type:'line',
+                data:{
+                    labels:data.map(d=>d.id),
+                    datasets:[
                         {
-                            label: 'Valeur mesurée',
-                            data: data.map(item => item.value),
-                            borderColor: 'rgba(75, 192, 192, 1)',
-                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                            borderWidth: 2,
-                            pointRadius: 5,
-                            pointHoverRadius: 7
+                            label:t('dsMeasuredValue'),
+                            data:data.map(d=>d.value),
+                            borderColor:'rgba(56, 189, 248,1)',
+                            backgroundColor:'rgba(56, 189, 248,0.2)',
+                            borderWidth:2,
+                            pointRadius:5,
+                            pointHoverRadius:7
                         },
                         {
-                            label: 'Moyenne',
-                            data: Array(data.length).fill(mean),
-                            borderColor: 'rgba(54, 162, 235, 1)',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 0,
-                            fill: false
+                            label:t('dsMean'),
+                            data:Array(data.length).fill(mean),
+                            borderColor:'rgba(37,99,235,1)',
+                            borderWidth:2,
+                            borderDash:[5,5],
+                            pointRadius:0
                         },
                         {
-                            label: 'Limite de détection (LOD)',
-                            data: Array(data.length).fill(lod),
-                            borderColor: 'rgba(255, 99, 132, 1)',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 0,
-                            fill: false
+                            label:t('dsLOD'),
+                            data:Array(data.length).fill(lod),
+                            borderColor:'rgba(34,197,94,1)',
+                            borderWidth:2,
+                            borderDash:[5,5],
+                            pointRadius:0
+                        },
+                        {
+                            label:t('dsRedZone',{multiple:lodMultiple.toFixed(1)}),
+                            data:Array(data.length).fill(lodRed),
+                            borderColor:'rgba(239,68,68,1)',
+                            borderWidth:2,
+                            borderDash:[5,5],
+                            pointRadius:0
                         }
                     ]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: valueColumn
-                            }
-                        },
-                        x: {
-                            title: {
-                                display: true,
-                                text: idColumn
-                            }
-                        }
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    scales:{
+                        y:{beginAtZero:true,title:{display:true,text:valueColumn}},
+                        x:{title:{display:true,text:idColumn}}
                     },
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: `GeoQAQC - Carte de Contrôle Blancs - ${valueColumn}`
+                    plugins:{
+                        title:{
+                            display:true,
+                            text:t('chartTitleBlanks',{valueColumn})
                         },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const dataIndex = context.dataIndex;
-                                    const datasetIndex = context.datasetIndex;
-                                    
-                                    if (datasetIndex === 0) {
-                                        return [
-                                            `ID: ${data[dataIndex].id}`,
-                                            `Valeur: ${data[dataIndex].value.toFixed(4)}`
-                                        ];
-                                    } else {
-                                        return context.dataset.label + ': ' + context.parsed.y.toFixed(4);
-                                    }
-                                }
-                            }
-                        }
+                        tooltip:{callbacks:{label(ctx){
+                            if(ctx.datasetIndex!==0)return ctx.dataset.label+': '+ctx.parsed.y.toFixed(4);
+                            const i=ctx.dataIndex;
+                            return [
+                                `${t('tooltipBlankId')}: ${data[i].id}`,
+                                `${t('tooltipBlankValue')} ${data[i].value.toFixed(4)}`
+                            ];
+                        }}}
                     }
                 }
             });
-            
-            // Affichage des statistiques
-            document.getElementById('results').style.display = 'block';
-            document.getElementById('stats-summary').innerHTML = `
-                <p><strong>Statistiques:</strong></p>
-                <p>Moyenne: ${mean.toFixed(4)}</p>
-                <p>Écart-type: ${stdDev.toFixed(4)}</p>
-                <p>Min: ${min.toFixed(4)}</p>
-                <p>Max: ${max.toFixed(4)}</p>
-                <p>Limite de détection estimée (LOD): ${lod.toFixed(4)}</p>
-            `;
-            
-            // Tableau des données
-            const tableContainer = document.getElementById('data-table-container');
-            let tableHTML = `
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Valeur</th>
-                            <th>Statut</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-            
-            data.forEach(item => {
-                const status = item.value <= lod ? 'OK' : 'Élevé';
-                const statusClass = status === 'OK' ? 'status-ok' : 'status-warning';
-                
-                tableHTML += `
+            document.getElementById('results').style.display='block';
+            const statsHTML=`
+                <p><strong>${t('statsTitle')}</strong></p>
+                <p>${t('statsMean')} ${mean.toFixed(4)}</p>
+                <p>${t('statsStdDev')} ${stdDev.toFixed(4)}</p>
+                <p>${t('statsMin')} ${min.toFixed(4)}</p>
+                <p>${t('statsMax')} ${max.toFixed(4)}</p>
+                <p>${t('statsLod')} ${lod.toFixed(4)}</p>
+                <p>${t('statsLodRed',{multiple:lodMultiple.toFixed(1)})} ${lodRed.toFixed(4)}</p>`;
+            document.getElementById('stats-summary').innerHTML=statsHTML;
+
+            let tableHTML=`
+                <table><thead><tr>
+                    <th>${t('tableId')}</th><th>${t('tableValue')}</th><th>${t('tableStatus')}</th>
+                </tr></thead><tbody>`;
+            data.forEach(d=>{
+                let status, cls;
+                if (d.value <= lod) {
+                    status=t('statusBlankOk');
+                    cls='status-ok';
+                } else if (d.value > lod && d.value <= lodRed) {
+                    status=t('statusBlankHigh',{multiple:lodMultiple.toFixed(1)});
+                    cls='status-warning';
+                } else {
+                    status=t('statusBlankContamination',{multiple:lodMultiple.toFixed(1)});
+                    cls='status-error';
+                }
+                tableHTML+=`
                     <tr>
-                        <td>${item.id}</td>
-                        <td>${item.value.toFixed(4)}</td>
-                        <td class="${statusClass}">${status}</td>
-                    </tr>
-                `;
+                        <td>${d.id}</td>
+                        <td>${d.value.toFixed(4)}</td>
+                        <td class="${cls}">${status}</td>
+                    </tr>`;
             });
-            
-            tableHTML += `
-                    </tbody>
-                </table>
-            `;
-            
-            tableContainer.innerHTML = tableHTML;
+            tableHTML+='</tbody></table>';
+            document.getElementById('data-table-container').innerHTML=tableHTML;
+
+            const controlTypeLabel=t('reportControlBlanks');
+            const paramsHTML=`
+                <ul>
+                    <li><strong>${t('reportBlankIdCol')}</strong> ${idColumn}</li>
+                    <li><strong>${t('reportBlankValueCol')}</strong> ${valueColumn}</li>
+                    <li><strong>${t('reportBlankN')}</strong> ${data.length}</li>
+                    <li><strong>${t('reportBlankLod')}</strong> ${lod.toFixed(4)}</li>
+                    <li><strong>${t('reportBlankMultiple')}</strong> ${lodMultiple.toFixed(1)} (seuil = ${lodRed.toFixed(4)})</li>
+                </ul>`;
+            buildQaQcReport({
+                controlTypeLabel,
+                parametersHTML:paramsHTML,
+                statsHTML,
+                tableHTML
+            });
         }
-        
-        // Initialiser l'affichage
+
         controlTypeSelect.dispatchEvent(new Event('change'));
+
+        // ---------- Authentification ----------
+        const USERS = {
+            "Didier":  { password: "Gloria" },
+            "edvsp":   { password: "edvsp@2025" },
+            "student": { password: "student2025" }
+        };
+        let currentUser = null;
+        const loginScreen   = document.getElementById('login-screen');
+        const appRoot       = document.getElementById('app-root');
+        const loginFormEl   = document.getElementById('login-form');
+        const loginUserInp  = document.getElementById('login-username');
+        const loginPassInp  = document.getElementById('login-password');
+        const loginErrorBox = document.getElementById('login-error');
+        const headerUserEl  = document.getElementById('header-user');
+
+        function showLoginError(msg){
+            loginErrorBox.textContent=msg;
+            loginErrorBox.classList.add('visible');
+        }
+        function clearLoginError(){
+            loginErrorBox.textContent='';
+            loginErrorBox.classList.remove('visible');
+        }
+        function updateHeaderUser(){
+            if(currentUser){
+                headerUserEl.innerHTML=`
+                    <span class="header-user-badge">
+                        <span class="header-user-dot"></span>
+                        <span>${currentUser}</span>
+                    </span>
+                    <button type="button" class="header-logout-btn" id="header-logout-btn">
+                        ${t('logoutButton')}
+                    </button>`;
+                document.getElementById('header-logout-btn').addEventListener('click',handleLogout);
+            } else {
+                headerUserEl.textContent=t('headerNoUser');
+            }
+        }
+        function handleLoginSubmit(e){
+            e.preventDefault();
+            clearLoginError();
+            const u=(loginUserInp.value||'').trim();
+            const p=loginPassInp.value||'';
+            if(!u||!p){showLoginError(t('loginErrorEmpty'));return;}
+            const rec=USERS[u];
+            if(!rec||rec.password!==p){showLoginError(t('loginErrorInvalid'));return;}
+            currentUser=u;
+            loginPassInp.value='';
+            loginScreen.style.display='none';
+            appRoot.style.display='block';
+            updateHeaderUser();
+            applyTranslations();
+        }
+        function handleLogout(){
+            currentUser=null;
+            appRoot.style.display='none';
+            loginScreen.style.display='flex';
+            loginUserInp.value='';
+            loginPassInp.value='';
+            clearLoginError();
+            applyTranslations();
+        }
+        loginFormEl.addEventListener('submit',handleLoginSubmit);
+        updateHeaderUser();
+
+        // ---------- Rapport QA/QC + PDF ----------
+        function buildQaQcReport({controlTypeLabel,parametersHTML,statsHTML,tableHTML}){
+            const container=document.getElementById('report-container');
+            const content  =document.getElementById('report-content');
+            const userName =currentUser || t('headerNoUser');
+            const dateStr  =new Date().toLocaleString(currentLang === 'fr' ? 'fr-FR' : 'en-US');
+            const canvas   =document.getElementById('chart');
+            let imgHTML='';
+            if(canvas&&canvas.toDataURL){
+                const url=canvas.toDataURL('image/png');
+                imgHTML=`
+                    <h4>${t('reportChartTitle')}</h4>
+                    <img src="${url}" alt="Graphique QA/QC" style="max-width:100%;height:auto;margin:10px 0;">`;
+            }
+            content.innerHTML=`
+                <h2 style="text-align:center;margin-bottom:10px;">${t('reportMainTitle')}</h2>
+                <p><strong>${t('reportDateLabel')}</strong> ${dateStr}</p>
+                <p><strong>${t('reportUserLabel')}</strong> ${userName}</p>
+                <p><strong>${t('reportControlTypeLabel')}</strong> ${controlTypeLabel}</p>
+                <hr style="margin:10px 0;">
+                <h4>${t('reportParamsTitle')}</h4>
+                ${parametersHTML}
+                <hr style="margin:10px 0;">
+                <h4>${t('reportStatsTitle')}</h4>
+                ${statsHTML}
+                <hr style="margin:10px 0;">
+                ${imgHTML}
+                <hr style="margin:10px 0;">
+                <h4>${t('reportDataTitle')}</h4>
+                ${tableHTML}`;
+            container.style.display='block';
+        }
+
+        document.getElementById('export-pdf-btn').addEventListener('click',()=>{
+            const report=document.getElementById('report-content');
+            if(!report || !report.innerHTML.trim()){
+                alert(t('alertNoReport'));
+                return;
+            }
+            const opt={
+                margin:10,
+                filename:'GeoQAQC_Rapport_QAQC.pdf',
+                image:{type:'jpeg',quality:0.98},
+                html2canvas:{scale:2,useCORS:true},
+                jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+            };
+            html2pdf().set(opt).from(report).save();
+        });
+
+        // -------- Sélecteur de langue --------
+        const langButtons = document.querySelectorAll('.lang-btn');
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lang = btn.getAttribute('data-lang');
+                if (!lang || lang === currentLang) return;
+                currentLang = lang;
+                langButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                applyTranslations();
+                updateHeaderUser();
+            });
+        });
+
+        // -------- Thème clair / sombre --------
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+
+        function updateThemeToggleText() {
+            const isLight = document.body.classList.contains('light-theme');
+            if (isLight) {
+                themeToggleBtn.textContent = t('themeToggleLight');
+            } else {
+                themeToggleBtn.textContent = t('themeToggleDark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            updateThemeToggleText();
+        });
+
+        applyTranslations();
     </script>
 </body>
 </html>
